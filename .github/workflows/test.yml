@@ -1,0 +1,20 @@
+name: Test binary formats
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  formats:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - if: runner.os != 'Windows'
+        run: python examples/smoke.py
+      - if: runner.os == 'Windows'
+        run: python -c "import sys; from pathlib import Path; import bindelta; assert bindelta.inspect(Path(sys.executable))['format'] == 'PE'"
